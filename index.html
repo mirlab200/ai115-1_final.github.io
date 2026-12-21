@@ -259,7 +259,27 @@
             width: 95vw;
             height: 95vh;
             gap: 1.5vw;
-            transition: all 0.3s ease;
+            transition: opacity 0.25s ease;
+        }
+        /* 圖片還沒準備好時先藏起來，好了再一起淡入 */
+        .modal-overlay.loading .poster-wrapper {
+            opacity: 0;
+            transition: none;
+        }
+        .modal-overlay.loading::after {
+            content: '';
+            position: fixed;
+            top: calc(50% - 24px);
+            left: calc(50% - 24px);
+            width: 48px;
+            height: 48px;
+            border: 5px solid #eee;
+            border-top-color: #ff4757;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
         }
         .modal-overlay.zoom-mode .poster-wrapper {
             width: 100vw;
@@ -320,7 +340,6 @@
             justify-content: center;
             align-items: center;
             touch-action: manipulation;
-            transition: all 0.3s ease;
             z-index: 2020; /* 確保海報在最上層 */
         }
         .modal-overlay.zoom-mode .poster-view-box {
@@ -336,7 +355,6 @@
             max-height: 90vh;
             object-fit: contain;
             cursor: zoom-in;
-            transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
             display: block;
         }
         .poster-img.zoomed {
@@ -624,6 +642,26 @@
             });
         }
 
+        // --- 預先下載海報與老師圖片，點開時不用等 ---
+        const preloaded = [];   // 保留參照，避免重複下載
+        let openCount = 0;      // 用來忽略已經關掉或換組的舊請求
+
+        async function preloadAll() {
+            for (const item of projectData) {
+                const positions = item.teachers === 2 ? ['left', 'right'] : ['left', 'middle', 'right'];
+                const sources = [`./image/poster/poster_${item.id}.jpg`]
+                    .concat(positions.map(p => `./image/poster_teacher/poster${item.id}_teacher_${p}.png`));
+                // 一次下載一組，不跟首頁圖片搶頻寬
+                await Promise.all(sources.map(src => new Promise(done => {
+                    const img = new Image();
+                    img.onload = img.onerror = done;
+                    img.src = src;
+                    preloaded.push(img);
+                })));
+            }
+        }
+        window.addEventListener('load', preloadAll);
+
         function openPoster(id) {
             const posterImg = document.getElementById('posterDisplay');
             const overlay = document.getElementById('posterOverlay');
@@ -649,7 +687,18 @@
             overlay.classList.remove('zoom-mode');
             overlay.scrollTo(0, 0);
 
+            // 先顯示白底和轉圈，海報與老師都解碼好再一起淡入
+            const current = ++openCount;
+            overlay.classList.add('loading');
             overlay.style.display = 'flex';
+
+            const images = [...overlay.querySelectorAll('.poster-img, .modal-teacher')]
+                .filter(img => img.style.display !== 'none');
+            const ready = Promise.all(images.map(img => img.decode().catch(() => {})));
+            const timeout = new Promise(done => setTimeout(done, 8000));
+            Promise.race([ready, timeout]).then(() => {
+                if (current === openCount) overlay.classList.remove('loading');
+            });
             
             // 打開海報時，強制重置一次閒置計時器
             resetIdleTimer();

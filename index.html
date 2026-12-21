@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <title>人工智慧與永續發展 - 專題展覽</title>
+    <style>
+        /* --- 基礎設定 --- */
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: "Microsoft JhengHei", sans-serif;
+            background-color: #ffffff;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden; 
+        }
+
+        .mobile-only { display: none !important; }
+
+        /* --- 上方標題區 (15%) --- */
+        .header {
+            height: 15vh;
+            background-color: #ffffff;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 50px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            z-index: 10;
+        }
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 20px; 
+        }
+        .header-logos-wrapper {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+        .header-logo {
+            height: 8vh; 
+            max-height: 65px; 
+            object-fit: contain; 
+        }
+        .header h1 { 
+            margin: 0; 
+            color: #333; 
+            text-align: left; 
+            font-size: 2.5rem; /* 字體調大 */
+            font-weight: 900;
+        }
+        .video-btn {
+            padding: 15px 35px;
+            font-size: 1.5rem; /* 字體調大 */
+            background-color: #ff4757;
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(255, 71, 87, 0.3);
+            transition: 0.3s;
+        }
+        .video-btn:active { transform: scale(0.95); }
+
+        /* --- 下方 12 組按鈕區 (85%)：2 欄 × 6 列 --- */
+        .grid-container {
+            height: 85vh;
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            grid-template-rows: repeat(6, minmax(0, 1fr));
+            gap: 14px 25px;
+            padding: 18px 50px;
+            background-color: #ffffff;
+        }
+
+        .card {
+            background: #ffffff;
+            position: relative;
+            isolation: isolate;
+            display: flex;
+            align-items: center;
+            min-height: 0;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+            border-radius: 24px;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+            border: 1px solid #f0f0f0;
+            overflow: hidden;
+        }
+
+        /* --- 特效開關：平常是 0，滑鼠移上去或按住時變 1 --- */
+        .card { --fx: 0; }
+        .card:active { --fx: 1; --shine: shine 0.9s ease; }
+        @media (hover: hover) {
+            .card:hover {
+                --fx: 1;
+                --shine: shine 0.9s ease;
+                transform: translateY(-6px);
+                box-shadow: 0 16px 32px rgba(255, 71, 87, 0.18);
+                border-color: #ff4757;
+            }
+        }
+        .card:active { transform: translateY(-2px) scale(0.99); border-color: #ff4757; }
+
+        /* 漸層底色：淡入 */
+        .card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(105deg,
+                color-mix(in srgb, var(--color-top) 14%, #fff),
+                color-mix(in srgb, var(--color-bottom) 30%, #fff));
+            opacity: var(--fx);
+            transition: opacity 0.35s;
+            pointer-events: none;
+        }
+
+        /* 掃光 */
+        .card::after {
+            content: '';
+            position: absolute;
+            top: 0; bottom: 0; left: 0;
+            width: 35%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.8), transparent);
+            transform: translateX(-150%) skewX(-20deg);
+            animation: var(--shine, none);
+            z-index: 2;
+            pointer-events: none;
+        }
+        @keyframes shine {
+            to { transform: translateX(400%) skewX(-20deg); }
+        }
+
+        /* --- 文字標題區：疊在老師圖片上層，組別在上、專題名稱在下 --- */
+        .card-top {
+            position: relative; /* 確保 Z-index 生效 */
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 0.5vh;
+            width: 100%;
+            padding: 0 28px;
+            z-index: 3; /* 確保文字永遠在圖片之上 */
+            transform: translateX(calc(var(--fx) * 8px));
+            transition: transform 0.35s ease;
+        }
+        .group-id {
+            font-size: clamp(1rem, 2.4vh, 1.5rem);
+            font-weight: bold;
+            color: #ff4757;
+            text-shadow:
+                2px 2px 0 #fff, -2px -2px 0 #fff,
+                2px -2px 0 #fff, -2px 2px 0 #fff,
+                0 0 10px rgba(255,255,255,0.8);
+        }
+        .project-name {
+            max-width: 70%;
+            font-size: clamp(0.85rem, min(2.4vh, 1.2vw), 1.6rem);
+            color: #2d3436;
+            line-height: 1.3;
+            font-weight: 900;
+            text-shadow:
+                2px 2px 0 #fff, -2px -2px 0 #fff,
+                2px -2px 0 #fff, -2px 2px 0 #fff,
+                0 0 15px rgba(255,255,255,0.9);
+        }
+
+        /* --- 導師圖片：墊在卡片右側當底，只露出上半身 --- */
+        .teacher-container {
+            position: absolute;
+            top: 0;
+            right: 0;
+            height: 175%; /* 越大老師越大、露出越少 */
+            aspect-ratio: 2 / 1;
+            /* 往右靠裁掉留白；移上去時老師彈起並微微放大 */
+            transform: translateX(10%)
+                       translateY(calc((1 - var(--fx)) * 6%))
+                       scale(calc(1 + var(--fx) * 0.04));
+            transform-origin: top right;
+            transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+            z-index: 1;
+            mix-blend-mode: multiply; /* 讓圖片白底融入卡片底色 */
+
+            -webkit-mask-image: linear-gradient(
+                to right,
+                transparent 0%,
+                black 20%
+            );
+            mask-image: linear-gradient(
+                to right,
+                transparent 0%,
+                black 20%
+            );
+        }
+
+        /* 將漸層獨立拉出來放在偽元素，確保蓋在圖片上方 */
+        .teacher-container::before, .teacher-container::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            pointer-events: none; 
+            transition: opacity 0.3s;
+            z-index: 2; /* 壓在圖片 (z-index:1) 的上方 */
+            opacity: var(--fx);
+            border-radius: inherit;
+        }
+
+        .teacher-container::before {
+            background: linear-gradient(135deg, var(--lighten-top) 20%, var(--lighten-bot) 80%);
+            mix-blend-mode: screen; 
+        }
+
+        /* 核心修復：使用 multiply 讓白色背景也能染上漸層顏色 */
+        .teacher-container::after {
+            background: linear-gradient(135deg, var(--color-top) 20%, var(--color-bottom) 80%);
+            mix-blend-mode: color; 
+            opacity: calc(var(--fx) * 0.9); 
+        }
+
+        .teacher-img {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            object-position: center top;
+            filter: grayscale(var(--fx)) brightness(1.04); 
+            transition: filter 0.3s;
+        }
+
+        /* --- 海報彈出視窗架構 --- */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            background: #ffffff; 
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-overlay.zoom-mode {
+            display: block !important;
+            overflow-y: auto; 
+            overflow-x: hidden; 
+        }
+
+        .poster-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 95vw;
+            height: 95vh;
+            gap: 1.5vw;
+            transition: all 0.3s ease;
+        }
+        .modal-overlay.zoom-mode .poster-wrapper {
+            width: 100vw;
+            height: auto;
+            padding: 0;
+            display: block;
+        }
+
+        /* 老師：海報左邊兩位、右邊一位。兩側等寬，海報才會在正中間 */
+        .modal-teachers {
+            display: flex;
+            align-items: flex-end;
+            gap: 0.5vw;
+            width: 26.5vw;
+            flex-shrink: 0;
+            align-self: flex-end;
+            margin-bottom: 5vh;
+            pointer-events: none;
+            z-index: 2010;
+        }
+        .modal-teachers.side-left { justify-content: flex-end; }
+        .modal-teachers.side-right { justify-content: flex-start; }
+        .modal-teacher {
+            display: block;
+            width: 13vw;
+            height: 55vh;
+            object-fit: contain;
+            object-position: center bottom;
+            animation: float 4s ease-in-out infinite;
+        }
+        .modal-teacher.left { animation-delay: 0s; }
+        .modal-teacher.middle { animation-delay: 1.3s; }
+        .modal-teacher.right { animation-delay: 2.6s; }
+
+        .modal-overlay.zoom-mode .modal-teachers {
+            display: none;
+        }
+
+        @keyframes float {
+            0%,100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-12px);
+            }
+        }
+
+        .poster-view-box {
+            position: relative;
+            max-width: 39vw; /* 海報置中，兩側留給老師 */
+            min-width: 0;
+            max-height: 90vh;
+            background: #ffffff;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.12);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            touch-action: manipulation;
+            transition: all 0.3s ease;
+            z-index: 2020; /* 確保海報在最上層 */
+        }
+        .modal-overlay.zoom-mode .poster-view-box {
+            max-width: none;
+            max-height: none;
+            box-shadow: none;
+            border-radius: 0;
+            width: 100vw;
+        }
+
+        .poster-img {
+            max-width: 100%;
+            max-height: 90vh;
+            object-fit: contain;
+            cursor: zoom-in;
+            transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            display: block;
+        }
+        .poster-img.zoomed {
+            max-width: none !important;
+            max-height: none !important;
+            width: 100vw !important; 
+            height: auto !important; 
+            cursor: zoom-out;
+        }
+
+        .close-btn {
+            position: fixed; 
+            top: 30px; right: 30px;
+            width: 60px; height: 60px;
+            background: #333;
+            color: white; border: none; border-radius: 50%;
+            font-size: 30px; cursor: pointer;
+            z-index: 2600; 
+        }
+
+        .video-modal {
+            width: 80vw; 
+            height: 80vh; 
+            background: #000; 
+            border-radius: 30px; 
+            overflow: hidden;
+            position: relative;
+        }
+        .video-modal video { 
+            width: 100%; 
+            height: 100%; 
+            object-fit: contain; 
+            outline: none; 
+        }
+        #videoOverlay {
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* =========================================
+           📱 手機與平板專屬響應式設計 (RWD) 
+           ========================================= */
+        @media (max-width: 1024px) {
+            body {
+                overflow-y: auto; 
+                height: auto;
+                min-height: 100vh;
+            }
+
+            .desktop-only { display: none !important; }
+            .mobile-only { display: flex !important; } 
+
+            .header {
+                flex-direction: column;
+                height: auto;
+                padding: 30px 20px;
+                gap: 20px;
+            }
+            .header-left {
+                flex-direction: column; 
+                gap: 15px;
+                text-align: center;
+            }
+            .header-logos-wrapper {
+                justify-content: center;
+            }
+            .header-logo {
+                height: auto;
+                max-height: 55px;
+            }
+            .header h1 {
+                font-size: 1.3rem;
+                line-height: 1.3;
+                text-align: center; 
+            }
+
+            .grid-container {
+                display: flex;
+                flex-direction: column;
+                height: auto;
+                padding: 10px 20px 20px 20px;
+                gap: 20px;
+            }
+
+            .card {
+                flex-direction: column-reverse;
+                flex-shrink: 0;
+                border-radius: 20px;
+            }
+            .card-top {
+                padding: 10px 20px 16px 20px;
+                gap: 14px;
+            }
+            .group-id { font-size: 1.3rem; }
+            .project-name { font-size: 1rem; }
+
+            .project-name { max-width: 100%; }
+
+            .teacher-container {
+                position: relative;
+                width: 100%;
+                max-width: 420px;
+                height: auto;
+                aspect-ratio: 7 / 2;
+                transform: none;
+                align-self: center;
+                -webkit-mask-image: none;
+                mask-image: none;
+            }
+            .teacher-img { object-fit: cover; }
+
+            .mobile-video-wrapper {
+                width: 100%;
+                padding: 0 20px 40px 20px;
+                justify-content: center;
+            }
+            .mobile-video-wrapper .video-btn {
+                width: 100%;
+                padding: 18px;
+                font-size: 1.5rem;
+                border-radius: 20px;
+            }
+
+            .modal-overlay {
+                align-items: flex-start; 
+                overflow-y: auto; 
+            }
+            /* 修正點：確保手機版捲動不會吃掉海報頂部 */
+            .poster-wrapper {
+                flex-direction: column;
+                width: 100%;
+                height: auto;
+                min-height: 100vh;
+                padding: 70px 0 40px 0; 
+                gap: 30px;
+                justify-content: flex-start; /* 核心修復：防止過長海報排版崩潰 */
+            }
+            .poster-view-box {
+                width: 100vw;
+                max-width: 100vw;
+                max-height: none; /* 解除高度限制，讓容器能隨海報無限延伸 */
+                height: auto;
+                border-radius: 0;
+                box-shadow: none;
+                z-index: 2020; 
+            }
+            .poster-img {
+                width: 100vw; 
+                height: auto;
+                max-height: none;
+            }
+            
+            /* 手機版：海報在上，老師在下面排成一列 */
+            .poster-wrapper {
+                flex-direction: row;
+                flex-wrap: wrap;
+                align-content: flex-start;
+                justify-content: center;
+                gap: 30px 8px;
+            }
+            .poster-view-box { order: -1; }
+            .modal-teachers { display: contents; }
+            .modal-teacher {
+                width: 30vw;
+                height: 25vh;
+                /* 手機版不使用浮動動畫 */
+                animation: none !important;
+            }
+
+            .video-modal {
+                width: 95vw;
+                height: auto;
+                aspect-ratio: 16 / 9; 
+            }
+            #videoOverlay {
+                align-items: center !important;
+                justify-content: center !important;
+                overflow: hidden;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <div class="header-left">
+            <div class="header-logos-wrapper">
+                <img class="header-logo" src="./image/logo/IF-School_logo.png" alt="IF-School Logo">
+                <img class="header-logo" src="./image/logo/NUK_AIRC_logo.png" alt="NUK AIRC Logo">
+            </div>
+            <h1>人工智慧與永續發展 ‧ 靜態成果展</h1>
+        </div>
+        <button class="video-btn desktop-only" onclick="openVideo()">▶ 課程成果影片</button>
+    </div>
+
+    <div class="grid-container" id="gridContainer">
+    </div>
+
+    <div class="mobile-video-wrapper mobile-only">
+        <button class="video-btn" onclick="openVideo()">▶ 課程成果影片</button>
+    </div>
+
+    <div class="modal-overlay" id="posterOverlay" onclick="closePoster()">
+        <button class="close-btn" onclick="closePoster()">✕</button>
+        
+        <div class="poster-wrapper" onclick="event.stopPropagation()">
+            <div class="modal-teachers side-left">
+                <img class="modal-teacher left" id="posterTeacherLeft" src="" alt="">
+                <img class="modal-teacher middle" id="posterTeacherMiddle" src="" alt="">
+            </div>
+
+            <div class="poster-view-box" id="posterViewBox">
+                <img class="poster-img" id="posterDisplay" src="" alt="專題海報">
+            </div>
+
+            <div class="modal-teachers side-right">
+                <img class="modal-teacher right" id="posterTeacherRight" src="" alt="">
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="videoOverlay">
+        <div class="video-modal" onclick="event.stopPropagation()">
+            <button class="close-btn" onclick="closeVideo()">✕</button>
+            <video id="localVideo" controls preload="auto">
+                <source src="./video/video.mp4" type="video/mp4">
+                您的瀏覽器不支援 HTML5 影片播放。
+            </video>
+        </div>
+    </div>
+
+    <script>
+        const IDLE_TIME = 5 * 60 * 1000; // 5分鐘 (300,000 毫秒)
+        let idleTimer;
+
+        const colors = {
+            white: "#FFFFFF",
+            golden: "#FFC107", 
+            orange: "#FF9800", 
+            silver: "#9E9E9E", 
+            purple: "#9C27B0"  
+        };
+
+        const projectData = [
+            { id: 1, group: "第一組", name: "AI智慧食材管理與食譜推薦平台", topC: colors.golden, botC: colors.silver },
+            { id: 2, group: "第二組", name: "廢液守門員", topC: colors.orange, botC: colors.white },
+            { id: 3, group: "第三組", name: "海洋守護者<br>OCEAN GUARDIANS - 海洋垃圾危害宣導網頁", topC: colors.orange, botC: colors.white },
+            { id: 4, group: "第四組", name: "智庫管家", topC: colors.orange, botC: colors.purple, teachers: 2 },
+            { id: 5, group: "第五組", name: "基於AI影像辨識與智慧媒合之<br>「校園失物招領APP」", topC: colors.orange, botC: colors.white },
+            { id: 6, group: "第六組", name: "AI校園二手物品交易平台", topC: colors.golden, botC: colors.white },
+            { id: 7, group: "第七組", name: "服飾永續與漂綠檢驗助手", topC: colors.white, botC: colors.golden },
+            { id: 8, group: "第八組", name: "AI衝動消費預防系統", topC: colors.golden, botC: colors.silver },
+            { id: 9, group: "第九組", name: "智慧廚餘分類設備", topC: colors.golden, botC: colors.white },
+            { id: 10, group: "第十組", name: "永續穿搭小助理", topC: colors.white, botC: colors.golden },
+            { id: 11, group: "第十一組", name: "AI冰箱管家", topC: colors.golden, botC: colors.white },
+            { id: 12, group: "第十二組", name: "萌寵罐頭製造器", topC: colors.orange, botC: colors.purple, teachers: 2 }
+        ];
+
+        function initGrid() {
+            const container = document.getElementById('gridContainer');
+            projectData.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                
+                card.style.setProperty('--color-top', item.topC);
+                card.style.setProperty('--color-bottom', item.botC);
+                
+                const topLight = (item.topC === colors.white) ? 'rgba(255, 255, 255, 0.5)' : 'transparent';
+                const botLight = (item.botC === colors.white) ? 'rgba(255, 255, 255, 0.5)' : 'transparent';
+                
+                card.style.setProperty('--lighten-top', topLight);
+                card.style.setProperty('--lighten-bot', botLight);
+                
+                card.innerHTML = `
+                    <div class="card-top">
+                        <span class="group-id">${item.group}</span>
+                        <div class="project-name">${item.name}</div>
+                    </div>
+                    <div class="teacher-container">
+                        <img class="teacher-img" src="./image/Group/group_${item.id}.png" onerror="this.onerror=null; this.src='./image/Group/group_default.png';">
+                    </div>
+                `;
+                card.onclick = () => openPoster(item.id);
+                container.appendChild(card);
+            });
+        }
+
+        function openPoster(id) {
+            const posterImg = document.getElementById('posterDisplay');
+            const overlay = document.getElementById('posterOverlay');
+            
+            posterImg.src = `./image/poster/poster_${id}.jpg`;
+
+            // 三個老師位置：左邊 left、middle，右邊 right
+            // 兩位老師的組別不顯示 middle，左右各一位
+            const project = projectData.find(item => item.id === id);
+            document.getElementById('posterTeacherMiddle').style.display = project.teachers === 2 ? 'none' : '';
+
+            const slots = { posterTeacherLeft: 'left', posterTeacherMiddle: 'middle', posterTeacherRight: 'right' };
+            Object.entries(slots).forEach(([elementId, position]) => {
+                const img = document.getElementById(elementId);
+                img.style.visibility = 'hidden';
+                img.onload = () => { img.style.visibility = 'visible'; };
+                // 找不到圖片時只隱藏圖片，位置保留
+                img.onerror = () => { img.style.visibility = 'hidden'; };
+                img.src = `./image/poster_teacher/poster${id}_teacher_${position}.png`;
+            });
+
+            posterImg.classList.remove('zoomed');
+            overlay.classList.remove('zoom-mode');
+            overlay.scrollTo(0, 0);
+
+            overlay.style.display = 'flex';
+            
+            // 打開海報時，強制重置一次閒置計時器
+            resetIdleTimer();
+        }
+
+        function closePoster() {
+            const overlay = document.getElementById('posterOverlay');
+            const posterImg = document.getElementById('posterDisplay');
+            
+            overlay.classList.remove('zoom-mode');
+            posterImg.classList.remove('zoomed');
+            
+            overlay.style.display = 'none';
+        }
+
+        const posterImg = document.getElementById('posterDisplay');
+        let lastTap = 0;
+
+        function togglePosterZoom() {
+            if (window.innerWidth <= 1024) return; 
+
+            const overlay = document.getElementById('posterOverlay');
+            posterImg.classList.toggle('zoomed');
+            overlay.classList.toggle('zoom-mode');
+
+            if (!posterImg.classList.contains('zoomed')) {
+                overlay.scrollTo(0, 0);
+            }
+        }
+
+        posterImg.addEventListener('touchend', function(e) {
+            const currentTime = new Date().getTime();
+            const tapLength = currentTime - lastTap;
+            if (tapLength < 300 && tapLength > 0) {
+                e.preventDefault(); 
+                togglePosterZoom();
+            }
+            lastTap = currentTime;
+        });
+
+        posterImg.addEventListener('dblclick', function(e) {
+            e.stopPropagation();
+            togglePosterZoom();
+        });
+
+        function openVideo() {
+            document.getElementById('videoOverlay').style.display = 'flex';
+            const vid = document.getElementById('localVideo');
+            vid.play(); 
+            
+            // 打開影片時，強制重置一次閒置計時器
+            resetIdleTimer();
+        }
+        
+        function closeVideo() {
+            document.getElementById('videoOverlay').style.display = 'none';
+            const vid = document.getElementById('localVideo');
+            vid.pause(); 
+            vid.currentTime = 0; 
+        }
+
+        // --- 閒置 5 分鐘自動返回首頁邏輯 ---
+        function resetIdleTimer() {
+            clearTimeout(idleTimer);
+
+            idleTimer = setTimeout(() => {
+                const posterOverlay = document.getElementById('posterOverlay');
+                const videoOverlay = document.getElementById('videoOverlay');
+
+                // 如果正在看海報，則關閉海報
+                if (posterOverlay.style.display === 'flex') {
+                    closePoster();
+                }
+
+                // 如果正在看影片，則關閉影片
+                if (videoOverlay.style.display === 'flex') {
+                    closeVideo();
+                }
+            }, IDLE_TIME);
+        }
+
+        // 包含：點擊(click)、觸控(touchstart/touchmove)、滑鼠移動(mousemove)、滾動(scroll)
+        const activeEvents = ['click', 'touchstart', 'touchmove', 'mousemove', 'scroll', 'keydown'];
+        activeEvents.forEach(event => {
+            // 使用 { passive: true } 可確保監聽器不會影響頁面滾動效能
+            document.addEventListener(event, resetIdleTimer, { passive: true });
+        });
+
+        // 網頁載入時初始化
+        initGrid();
+        resetIdleTimer(); // 啟動第一次閒置計時
+    </script>
+</body>
+</html>

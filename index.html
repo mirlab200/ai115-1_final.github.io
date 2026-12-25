@@ -376,8 +376,9 @@
         }
 
         .video-modal {
-            width: 80vw; 
-            height: 80vh; 
+            /* 固定 16:9，寬高取兩者較小者，不管視窗比例都剛好貼合 1920x1080 影片 */
+            width: min(92vw, calc(92vh * 16 / 9));
+            aspect-ratio: 16 / 9;
             background: #000; 
             border-radius: 30px; 
             overflow: hidden;
@@ -526,8 +527,6 @@
 
             .video-modal {
                 width: 95vw;
-                height: auto;
-                aspect-ratio: 16 / 9; 
             }
             #videoOverlay {
                 align-items: center !important;
@@ -580,7 +579,7 @@
         <div class="video-modal" onclick="event.stopPropagation()">
             <button class="close-btn" onclick="closeVideo()">✕</button>
             <video id="localVideo" controls preload="auto">
-                <source src="./video/video.mp4" type="video/mp4">
+                <source src="./video/final_video.mp4" type="video/mp4">
                 您的瀏覽器不支援 HTML5 影片播放。
             </video>
         </div>
